@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Route Bus</title>
+    <link rel="stylesheet" href="diseño .css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+</head>
+<body>
+  <header>
+    <p>ROUTE BUS</p>
+  </header>  
+    <div id="carIcon" onclick="toggleTabla()">
+      <img src="carro1.png" alt="Icono de carro" width="40" height="40" class="carro-icon">
+  </div>
+    <div id="customAlert" class="customAlerta" style="display: none;">
+      Caminata mayor a 1km.
+    </div>
+    <div class="container">
+      <div class="sidebar">
+        <h1>Indicaciones para llegar</h1>
+        <div class="route-inputs">
+          <div class="inputs-container">
+            <div class="location-input">
+              <span class="location-icon start"></span>
+              <input type="text" id="inicio" placeholder="Punto de partida">
+            </div>
+            <div class="location-input">
+              <span class="location-icon end"></span>
+              <input type="text" id="destino" placeholder="Destino">
+            </div>
+            <div id="destinoFinalContainer" style="display: none;">
+              <div class="location-input">
+                <span class="location-icon end"></span>
+                <input type="text" id="destinoFinal" placeholder="Destino final">
+                <button class="remove-button" onclick="removeDestinoFinal()">
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="swap-button-container">
+            <button class="swap-button" onclick="swapLocations()">
+              <img src="cambio.png" alt="Intercambiar" width="24" height="24">
+            </button>
+          </div>
+        </div>
+        <button id="addDestinationBtn" class="add-destination-btn" onclick="addDestination()">
+          <i class="fas fa-plus"></i> Agregar destino
+        </button>
+            <button id="searchButton" class="search-button" onclick="decideBuscarRuta()">Buscar Ruta</button>
+            
+            <h2>Rutas</h2>
+            
+            <div id="rutaInfo">
+                <!-- Las rutas se añadirán aquí dinámicamente -->
+            </div>
+        </div>
+        <div id="map"></div>
+    </div>
+
+      <table id="tablaRuta" class="options-table" style="display: none">
+        <tr>
+          <th>Ruta</th>
+          <th>Ida</th>
+          <th>Vuelta</th>
+        </tr>
+        <tr class="route-row" data-route="C4 Unión AQP - Miraflores A">
+          <td>C4 Unión AQP<br />Miraflores A</td>
+          <td><input type="checkbox" id="C4 Unión AQP - Miraflores A (Ida)" /></td>
+          <td><input type="checkbox" id="C4 Unión AQP - Miraflores A (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="C4 Unión AQP - Alto Selva Alegre">
+          <td>C4 Unión AQP<br />Alto Selva Alegre</td>
+          <td><input type="checkbox" id="C4 Unión AQP - Alto Selva Alegre (Ida)" /></td>
+          <td><input type="checkbox" id="C4 Unión AQP - Alto Selva Alegre (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="COTUM A">
+          <td>COTUM A</td>
+          <td><input type="checkbox" id="COTUM A (Ida)" /></td>
+          <td><input type="checkbox" id="COTUM A (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="Dolores">
+          <td>Dolores</td>
+          <td><input type="checkbox" id="Dolores (Ida)" /></td>
+          <td><input type="checkbox" id="Dolores (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="C2-4D Cono Norte">
+          <td>C2-4D<br />Cono Norte</td>
+          <td><input type="checkbox" id="C2-4D Cono Norte (Ida)" /></td>
+          <td><input type="checkbox" id="C2-4D Cono Norte (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="C4 Unión AQP - BJUAN XXIII">
+          <td>C4 Unión AQP<br />BJUAN XXIII</td>
+          <td><input type="checkbox" id="C4 Unión AQP - BJUAN XXIII (Ida)" /></td>
+          <td><input type="checkbox" id="C4 Unión AQP - BJUAN XXIII (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="C7-5 AQP Masivo - Alto Libertad">
+          <td>C7-5 AQP Masivo <br />Alto Libertad</td>
+          <td><input type="checkbox" id="C7-5 AQP Masivo - Alto Libertad (Ida)" /></td>
+          <td><input type="checkbox" id="C7-5 AQP Masivo - Alto Libertad (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="C11 COTUM B">
+          <td>C11 <br />COTUM B</td>
+          <td><input type="checkbox" id="C11 COTUM B (Ida)" /></td>
+          <td><input type="checkbox" id="C11 COTUM B (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="C-3 de octubre">
+          <td>C-3 de octubre</td>
+          <td><input type="checkbox" id="C-3 de octubre (Ida)" /></td>
+          <td><input type="checkbox" id="C-3 de octubre (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="C7 AqpMasivo 7-09">
+          <td>C7 AqpMasivo <br />7-09</td>
+          <td><input type="checkbox" id="C7 AqpMasivo 7-09 (Ida)" /></td>
+          <td><input type="checkbox" id="C7 AqpMasivo 7-09 (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="A-Mariano Melgar">
+          <td>A-Mariano Melgar</td>
+          <td><input type="checkbox" id="A-Mariano Melgar (Ida)" /></td>
+          <td><input type="checkbox" id="A-Mariano Melgar (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="B-Polanco">
+          <td>B-Polanco</td>
+          <td><input type="checkbox" id="B-Polanco (Ida)" /></td>
+          <td><input type="checkbox" id="B-Polanco (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="B-3 de Octubre">
+          <td>B-3 de octubre</td>
+          <td><input type="checkbox" id="B-3 de Octubre (Ida)" /></td>
+          <td><input type="checkbox" id="B-3 de Octubre (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="Cayma Enace">
+          <td>Cayma Enace</td>
+          <td><input type="checkbox" id="Cayma Enace (Ida)" /></td>
+          <td><input type="checkbox" id="Cayma Enace (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="La Perla S.R.L.T.D.A">
+          <td>La Perla S.R.L.T.D.A</td>
+          <td><input type="checkbox" id="La Perla S.R.L.T.D.A (Ida)" /></td>
+          <td><input type="checkbox" id="La Perla S.R.L.T.D.A (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="15 de Agosto">
+          <td>15 de Agosto</td>
+          <td><input type="checkbox" id="15 de Agosto (Ida)" /></td>
+          <td><input type="checkbox" id="15 de Agosto (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="ORIOL-A">
+          <td>ORIOL-A</td>
+          <td><input type="checkbox" id="ORIOL-A (Ida)" /></td>
+          <td><input type="checkbox" id="ORIOL-A (Vuelta)" /></td>
+        </tr>
+        <tr class="route-row" data-route="Uchumayo">
+          <td>Uchumayo</td>
+          <td><input type="checkbox" id="Uchumayo (Ida)" /></td>
+          <td><input type="checkbox" id="Uchumayo (Vuelta)" /></td>
+        </tr>
+      </table>
+      
+  
+  </body>
+   <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    <script>
+      function addDestination() {
+          const destinoFinalContainer = document.getElementById('destinoFinalContainer');
+          const addDestinationBtn = document.getElementById('addDestinationBtn');
+          
+          destinoFinalContainer.style.display = 'block';
+          addDestinationBtn.style.display = 'none';
+      }
+      
+      function removeDestinoFinal() {
+          const destinoFinalContainer = document.getElementById('destinoFinalContainer');
+          const destinoFinalInput = document.getElementById('destinoFinal');
+          const addDestinationBtn = document.getElementById('addDestinationBtn');
+          
+          destinoFinalContainer.style.display = 'none';
+          destinoFinalInput.value = '';
+          addDestinationBtn.style.display = 'block';
+      }
+      function swapLocations() {
+          const inicioInput = document.getElementById('inicio');
+          const destinoInput = document.getElementById('destino');
+          const destinoFinalInput = document.getElementById('destinoFinal');
+          const destinoFinalContainer = document.getElementById('destinoFinalContainer');
+      
+          if (destinoFinalContainer.style.display === 'block') {
+              // Intercambiar entre inicio y destino final
+              const temp = inicioInput.value;
+              inicioInput.value = destinoFinalInput.value;
+              destinoFinalInput.value = temp;
+          } else {
+              // Intercambiar entre inicio y destino
+              const temp = inicioInput.value;
+              inicioInput.value = destinoInput.value;
+              destinoInput.value = temp;
+          }
+      }
+    </script>   
+    <script src="buses.js"></script>
+    <script src="rutaab.js"></script>
+    <script src="abc.js"></script>
+   
+  </html>
